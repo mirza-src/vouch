@@ -1,0 +1,56 @@
+# Example configuration for vouchd.
+# Paths support $ENV_VAR expansion and leading ~/.
+
+socket_path: "$XDG_RUNTIME_DIR/vouch/vouchd.sock"
+audit_log: "~/.local/state/vouch/audit.jsonl"
+default_timeout_sec: 120
+
+# Filtering SSH_AUTH_SOCK proxy (e.g. fronting Bitwarden SSH agent).
+ssh_proxy:
+  listen_socket: "$XDG_RUNTIME_DIR/vouch/ssh-agent.sock"
+  upstream_socket: "~/.bitwarden-ssh-agent.sock"
+  # Optional: restrict visible and signable keys to specific SHA256 fingerprints.
+  allowed_fingerprints:
+    - "SHA256:REPLACE_WITH_YOUR_KEY_FINGERPRINT"
+
+# Telegram Bot approval channel.
+telegram:
+  # Name of the environment variable holding the Bot API token.
+  bot_token_env: "VOUCH_TELEGRAM_BOT_TOKEN"
+  # Only callbacks from these Telegram chat IDs are accepted.
+  allowed_chat_ids:
+    - 123456789
+
+# Ordered policy rules. First match wins; unmatched requests are denied (fail closed).
+rules:
+  # Auto-allow git commit signing via SSHSIG.
+  - name: allow-git-commit-signing
+    capability: ssh
+    operation: sign_commit
+    metadata:
+      sshsig_namespace: git
+    action: allow
+    reason: "git commit signing auto-allowed"
+
+  # Ask for human approval on interactive SSH authentication.
+  - name: ask-ssh-auth
+    capability: ssh
+    operation: ssh_auth
+    action: ask
+    reason: "SSH authentication requires approval"
+
+  # Auto-allow non-destructive NixOS test builds via vouch-sudo.
+  - name: allow-nixos-rebuild-test
+    capability: sudo
+    operation: exec
+    target_prefix: "nixos-rebuild test"
+    action: allow
+    reason: "nixos-rebuild test auto-allowed"
+
+  # Ask for human approval before switching NixOS configuration.
+  - name: ask-nh-os-switch
+    capability: sudo
+    operation: exec
+    target_prefix: "nh os switch"
+    action: ask
+    reason: "system switch requires approval"

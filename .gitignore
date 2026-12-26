@@ -1,0 +1,6 @@
+/vouchd
+/vouch-mcp
+/vouch-sudo
+/vouch
+*.sock
+*.log
