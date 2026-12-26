@@ -59,9 +59,10 @@ let
 
     installPhase = ''
       runHook preInstall
-      mkdir -p $out/share/vouch/hermes-plugin
+      mkdir -p "$out"
       if [ -d "$src" ]; then
-        cp -r "$src"/. "$out/share/vouch/hermes-plugin/"
+        cp -r "$src"/. "$out/"
+        rm -rf "$out/__pycache__" "$out/tests"
       fi
       runHook postInstall
     '';

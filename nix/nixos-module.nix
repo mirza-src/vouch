@@ -225,9 +225,9 @@ in
         NoNewPrivileges = true;
         PrivateTmp = true;
         ProtectSystem = "strict";
-        ProtectHome = "read-only";
+        ProtectHome = if cfg.sshProxy.enable then false else "read-only";
       } // optionalAttrs (cfg.environmentFile != null) {
-        EnvironmentFile = cfg.environmentFile;
+        EnvironmentFile = "-${cfg.environmentFile}";
       };
     };
 
