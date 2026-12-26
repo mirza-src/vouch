@@ -93,6 +93,30 @@ func main() {
 		}()
 	}
 
+	if cfg.HTTPAPI.Listen != "" {
+		token := ""
+		if cfg.HTTPAPI.TokenEnv != "" {
+			token = os.Getenv(cfg.HTTPAPI.TokenEnv)
+		}
+		if token == "" {
+			log.Printf("warning: http_api token_env %q is empty or unset; http_api disabled", cfg.HTTPAPI.TokenEnv)
+		} else {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				log.Printf("http_api listening on %s", cfg.HTTPAPI.Listen)
+				err := brk.ServeHTTP(ctx, cfg.HTTPAPI.Listen, broker.HTTPOptions{
+					Token:       token,
+					WebDir:      cfg.HTTPAPI.WebDir,
+					CORSOrigins: cfg.HTTPAPI.CORSOrigins,
+				})
+				if err != nil && ctx.Err() == nil {
+					log.Printf("http_api error: %v", err)
+				}
+			}()
+		}
+	}
+
 	log.Printf("vouchd listening on %s", cfg.SocketPath)
 	if err := brk.ServeUnix(ctx, cfg.SocketPath); err != nil {
 		log.Fatalf("broker serve: %v", err)

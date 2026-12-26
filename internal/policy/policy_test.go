@@ -190,4 +190,29 @@ rules:
 	if cfg.DefaultTimeoutSec != 45 {
 		t.Fatalf("got timeout %d, want 45", cfg.DefaultTimeoutSec)
 	}
+
+	t.Setenv("VOUCH_WEB_ROOT", "/srv/vouch")
+	httpCfg, err := ParseConfig([]byte(`
+http_api:
+  listen: "127.0.0.1:8745"
+  token_env: "VOUCH_API_TOKEN"
+  web_dir: "$VOUCH_WEB_ROOT/web"
+  cors_origins:
+    - "http://localhost:*"
+`))
+	if err != nil {
+		t.Fatalf("unexpected error parsing http_api: %v", err)
+	}
+	if httpCfg.HTTPAPI.Listen != "127.0.0.1:8745" {
+		t.Fatalf("got listen %q, want 127.0.0.1:8745", httpCfg.HTTPAPI.Listen)
+	}
+	if httpCfg.HTTPAPI.TokenEnv != "VOUCH_API_TOKEN" {
+		t.Fatalf("got token_env %q, want VOUCH_API_TOKEN", httpCfg.HTTPAPI.TokenEnv)
+	}
+	if httpCfg.HTTPAPI.WebDir != "/srv/vouch/web" {
+		t.Fatalf("got web_dir %q, want /srv/vouch/web", httpCfg.HTTPAPI.WebDir)
+	}
+	if len(httpCfg.HTTPAPI.CORSOrigins) != 1 || httpCfg.HTTPAPI.CORSOrigins[0] != "http://localhost:*" {
+		t.Fatalf("unexpected cors_origins: %+v", httpCfg.HTTPAPI.CORSOrigins)
+	}
 }

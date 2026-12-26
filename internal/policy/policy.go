@@ -17,7 +17,16 @@ type Config struct {
 	DefaultTimeoutSec int            `yaml:"default_timeout_sec"`
 	SSHProxy          SSHProxyConfig `yaml:"ssh_proxy"`
 	Telegram          TelegramConfig `yaml:"telegram"`
+	HTTPAPI           HTTPAPIConfig  `yaml:"http_api"`
 	Rules             []Rule         `yaml:"rules"`
+}
+
+// HTTPAPIConfig configures the optional HTTP + SSE approval API.
+type HTTPAPIConfig struct {
+	Listen      string   `yaml:"listen"`
+	TokenEnv    string   `yaml:"token_env"`
+	WebDir      string   `yaml:"web_dir"`
+	CORSOrigins []string `yaml:"cors_origins"`
 }
 
 // SSHProxyConfig configures the filtering SSH agent proxy.
@@ -77,6 +86,9 @@ func ParseConfig(data []byte) (*Config, error) {
 	}
 	if cfg.SSHProxy.UpstreamSocket != "" {
 		cfg.SSHProxy.UpstreamSocket = expandPath(cfg.SSHProxy.UpstreamSocket)
+	}
+	if cfg.HTTPAPI.WebDir != "" {
+		cfg.HTTPAPI.WebDir = expandPath(cfg.HTTPAPI.WebDir)
 	}
 	for i, r := range cfg.Rules {
 		switch r.Action {

@@ -21,6 +21,14 @@ telegram:
   allowed_chat_ids:
     - 123456789
 
+# Optional HTTP + SSE approval API (e.g. for web/mobile UI).
+# http_api:
+#   listen: "127.0.0.1:8745"
+#   token_env: "VOUCH_API_TOKEN"
+#   web_dir: ""
+#   cors_origins:
+#     - "http://localhost:*"
+
 # Ordered policy rules. First match wins; unmatched requests are denied (fail closed).
 rules:
   # Auto-allow git commit signing via SSHSIG.

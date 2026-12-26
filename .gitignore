@@ -4,3 +4,5 @@
 /vouch
 *.sock
 *.log
+__pycache__/
+*.pyc
