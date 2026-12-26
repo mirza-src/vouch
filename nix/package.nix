@@ -62,6 +62,7 @@ let
       mkdir -p "$out"
       if [ -d "$src" ]; then
         cp -r "$src"/. "$out/"
+        chmod -R u+w "$out"
         rm -rf "$out/__pycache__" "$out/tests"
       fi
       runHook postInstall
