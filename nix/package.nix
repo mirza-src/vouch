@@ -20,7 +20,7 @@ let
       ];
     };
 
-    vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    vendorHash = "sha256-2K4ALmqK2SYH6FljlQpZmdjMRx5S0LoPzgXg7dJhBxM=";
 
     subPackages = [
       "cmd/vouchd"
