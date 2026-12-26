@@ -16,7 +16,13 @@
       eachSystem = nixpkgs.lib.genAttrs systems;
     in
     {
-      overlays.default = final: _prev: final.callPackage ./nix/package.nix { };
+      overlays.default = final: _prev:
+        let
+          built = final.callPackage ./nix/package.nix { };
+        in
+        {
+          inherit (built) vouch hermes-plugin;
+        };
 
       packages = eachSystem (system:
         let
